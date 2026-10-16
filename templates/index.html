@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LinkedIn Auto Poster</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>LinkedIn Auto Poster</h1>
+      <p class="subtitle">Solviq AI &middot; Today: {{ today }}</p>
+    </header>
+
+    <div class="actions">
+      <button id="runTodayBtn">Run Today's Post</button>
+      <span id="runStatus"></span>
+    </div>
+
+    <div id="resultBox" class="result-box" style="display:none;"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Day</th>
+          <th>Date</th>
+          <th>Topic</th>
+          <th>Status</th>
+          <th>Posts Today</th>
+          <th>Post URLs</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr class="{{ 'today-row' if row.date == today else '' }}">
+          <td>{{ row.day }}</td>
+          <td>{{ row.date }}</td>
+          <td>
+            <span class="topic-text" id="topic-{{ row.day }}">{{ row.topic }}</span>
+            <button class="edit-btn" onclick="editTopic({{ row.day }}, '{{ row.topic|e }}')">Edit</button>
+          </td>
+          <td><span class="badge badge-{{ row.status }}">{{ row.status }}</span></td>
+          <td>{{ row.post_count or 0 }}</td>
+          <td>
+            {% if row.post_urls %}
+              {% for url in row.post_urls.split(';') %}
+                <a href="{{ url }}" target="_blank">Post {{ loop.index }}</a><br>
+              {% endfor %}
+            {% else %}
+              &mdash;
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function editTopic(day, currentTopic) {
+      const newTopic = prompt('Naya topic likho:', currentTopic);
+      if (!newTopic || newTopic.trim() === '' || newTopic === currentTopic) return;
+
+      try {
+        const res = await fetch('/update-topic', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ day: day, topic: newTopic.trim() })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          document.getElementById('topic-' + day).textContent = data.topic;
+        } else {
+          alert('Error: ' + data.error);
+        }
+      } catch (err) {
+        alert('Error: ' + err);
+      }
+    }
+
+    const btn = document.getElementById('runTodayBtn');
+    const statusEl = document.getElementById('runStatus');
+    const resultBox = document.getElementById('resultBox');
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      statusEl.textContent = 'Running... research + writing + posting, please wait';
+      resultBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/run-today', { method: 'POST' });
+        const data = await res.json();
+
+        if (data.success) {
+          statusEl.textContent = '';
+          resultBox.style.display = 'block';
+          resultBox.className = 'result-box success';
+          resultBox.innerHTML = `
+            <strong>Posted successfully!</strong><br>
+            Topic: ${data.topic}<br>
+            Posts today: ${data.post_count_today}<br>
+            <a href="${data.post_url}" target="_blank">View Post</a>
+          `;
+        } else {
+          statusEl.textContent = '';
+          resultBox.style.display = 'block';
+          resultBox.className = 'result-box error';
+          resultBox.innerHTML = `<strong>Failed:</strong> ${data.error}`;
+        }
+      } catch (err) {
+        statusEl.textContent = '';
+        resultBox.style.display = 'block';
+        resultBox.className = 'result-box error';
+        resultBox.innerHTML = `<strong>Error:</strong> ${err}`;
+      }
+
+      btn.disabled = false;
+      setTimeout(() => window.location.reload(), 2500);
+    });
+  </script>
+</body>
+</html>

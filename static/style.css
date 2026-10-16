@@ -1,0 +1,110 @@
+* { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f7f7f8;
+  color: #1a1a1a;
+  margin: 0;
+  padding: 40px 20px;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.subtitle {
+  color: #666;
+  margin-top: 4px;
+}
+
+.actions {
+  margin: 24px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+button {
+  background: #e65100;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover { background: #cc4a00; }
+button:disabled { background: #ccc; cursor: not-allowed; }
+
+#runStatus { color: #666; font-size: 14px; }
+
+.result-box {
+  padding: 16px 20px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.result-box.success { background: #e6f4ea; color: #1e7e34; border: 1px solid #b7e0c3; }
+.result-box.error { background: #fdecea; color: #b3261e; border: 1px solid #f5c2c0; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+th, td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+th {
+  background: #fafafa;
+  font-weight: 600;
+  color: #444;
+}
+
+.today-row { background: #fff7ed; }
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.badge-pending { background: #eee; color: #666; }
+.badge-posted { background: #e6f4ea; color: #1e7e34; }
+
+a { color: #e65100; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topic-text { margin-right: 8px; }
+
+.edit-btn {
+  background: none;
+  border: 1px solid #ddd;
+  color: #666;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.edit-btn:hover { background: #f0f0f0; }
