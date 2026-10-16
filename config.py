@@ -8,7 +8,16 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "groq/openai/gpt-oss-120b")
 
 # Google Sheet
-GOOGLE_SERVICE_ACCOUNT_JSON = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "credentials/service_account.json")
+#GOOGLE_SERVICE_ACCOUNT_JSON = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "credentials/service_account.json")
+# Deploy ke liye: agar GOOGLE_CREDS_JSON env variable ho to usse file bana do
+GOOGLE_CREDS_JSON = os.getenv("GOOGLE_CREDS_JSON")
+if GOOGLE_CREDS_JSON:
+    os.makedirs("credentials", exist_ok=True)
+    GOOGLE_SERVICE_ACCOUNT_JSON = "credentials/service_account.json"
+    with open(GOOGLE_SERVICE_ACCOUNT_JSON, "w") as f:
+        f.write(GOOGLE_CREDS_JSON)
+        
+        
 SHEET_ID = os.getenv("SHEET_ID")
 
 # LinkedIn
