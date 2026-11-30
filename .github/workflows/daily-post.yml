@@ -1,0 +1,36 @@
+name: Daily LinkedIn Post
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 05:00 UTC = 10:00 AM Pakistan time
+  workflow_dispatch:       # manual test ke liye "Run workflow" button
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Secrets ko files mein likhein
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+        run: |
+          printf '%s' "$ENV_FILE" > .env
+          mkdir -p credentials
+          printf '%s' "$GOOGLE_SA_JSON" > gen-ai-intern-50a385990255.json
+          printf '%s' "$GOOGLE_SA_JSON" > credentials/gen-ai-intern-50a385990255.json
+
+      - name: Aaj ki post chalayein
+        env:
+          TZ: Asia/Karachi
+        run: python scheduler_task.py
